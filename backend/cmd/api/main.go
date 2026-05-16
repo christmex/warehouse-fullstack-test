@@ -52,8 +52,9 @@ func main() {
 
 	itemH := handler.NewItemHandler(itemSvc, v)
 	stockH := handler.NewStockHandler(stockSvc, v)
+	locationH := handler.NewLocationHandler(locationRepo)
 
-	r := router.New(log, itemH, stockH)
+	r := router.New(log, itemH, stockH, locationH)
 
 	srv := &http.Server{
 		Addr:              ":" + cfg.AppPort,

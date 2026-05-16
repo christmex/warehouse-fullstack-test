@@ -116,6 +116,7 @@ Base path: `/api/v1`
 | DELETE | `/items/{id}`          | Soft delete                                         |
 | POST   | `/stock/receive`       | `{ item_id, location_id, qty }` → upserts stock     |
 | GET    | `/stock/{item_id}`     | Stock per location for an item                      |
+| GET    | `/locations`           | List warehouse locations (bonus, not in required set) |
 
 Plus:
 
@@ -185,10 +186,13 @@ Per the brief, here is an honest account.
 - **Stock upsert with movement log in a single transaction** — AI's first version did the movement insert outside the tx; I corrected this so the audit log can't drift from the data.
 - The shape of the error envelope mapping (which sentinel → which HTTP status) and the form's field-error re-binding on the frontend.
 
+**Bonus features added on top of the required set:**
+- `GET /api/v1/locations` endpoint + `LocationsPage` (read-only list of seeded warehouse locations).
+- `ItemStockPage` (`/items/:id/stock`) — view stock per location for an item, plus a `Receive` form that hits `POST /stock/receive` with a location dropdown and qty input. This makes all three entities (Item, Location, Stock) visible in the UI even though the spec's "Detail Item & Stock" page was marked optional.
+
 **What I would do differently with more time:**
 - Unit tests for the service layer (mock the repos via interfaces, table-driven tests on the rules).
 - A small `/categories` endpoint so the category filter isn't derived from the current page.
 - Lock the upsert with `SELECT … FOR UPDATE` instead of relying on `ON CONFLICT` for the rare case where you also want to enforce a max-cap rule per location.
-- A "/stock/receive" form on the frontend (currently the endpoint exists but the UI lives at the API/Swagger level).
 
 I read every line that ended up in this repo. Anything in here I can explain.

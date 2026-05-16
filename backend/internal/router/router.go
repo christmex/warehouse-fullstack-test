@@ -10,7 +10,7 @@ import (
 	"github.com/logique/warehouse/internal/response"
 )
 
-func New(log *slog.Logger, items *handler.ItemHandler, stocks *handler.StockHandler) http.Handler {
+func New(log *slog.Logger, items *handler.ItemHandler, stocks *handler.StockHandler, locations *handler.LocationHandler) http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(mw.Recoverer(log))
@@ -42,6 +42,7 @@ func New(log *slog.Logger, items *handler.ItemHandler, stocks *handler.StockHand
 			r.Post("/receive", stocks.Receive)
 			r.Get("/{item_id}", stocks.ListByItem)
 		})
+		r.Get("/locations", locations.List)
 	})
 
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) {

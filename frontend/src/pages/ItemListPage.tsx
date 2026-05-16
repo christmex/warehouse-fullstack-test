@@ -147,6 +147,12 @@ export default function ItemListPage() {
                       <div className="inline-flex gap-2">
                         <button
                           className="btn-ghost"
+                          onClick={() => navigate(`/items/${it.id}/stock`)}
+                        >
+                          Stock
+                        </button>
+                        <button
+                          className="btn-ghost"
                           onClick={() => navigate(`/items/${it.id}/edit`)}
                         >
                           Edit

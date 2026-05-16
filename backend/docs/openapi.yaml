@@ -13,6 +13,7 @@ servers:
 tags:
   - name: items
   - name: stock
+  - name: locations
 
 paths:
   /api/v1/items:
@@ -107,6 +108,24 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/Unprocessable' }
 
+  /api/v1/locations:
+    get:
+      tags: [locations]
+      summary: List all warehouse locations
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Location' }
+
   /api/v1/stock/{item_id}:
     parameters:
       - in: path
@@ -145,6 +164,13 @@ components:
         name:     { type: string, example: "Widget A" }
         category: { type: string, example: "electronics" }
         unit:     { type: string, example: "pcs" }
+    Location:
+      type: object
+      properties:
+        id:   { type: string, format: uuid }
+        code: { type: string, example: A-01 }
+        zone: { type: string, example: A }
+        type: { type: string, example: rack }
     Stock:
       type: object
       properties:

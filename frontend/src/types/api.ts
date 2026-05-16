@@ -35,6 +35,13 @@ export interface ItemInput {
   unit: string;
 }
 
+export interface Location {
+  id: string;
+  code: string;
+  zone: string;
+  type: string;
+}
+
 export interface StockEntry {
   id: string;
   item_id: string;
@@ -43,6 +50,12 @@ export interface StockEntry {
   updated_at: string;
   location_code: string;
   location_zone: string;
+}
+
+export interface ReceiveInput {
+  item_id: string;
+  location_id: string;
+  qty: number;
 }
 
 export interface ListItemsParams {

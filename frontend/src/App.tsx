@@ -1,4 +1,8 @@
-import { Link, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+
+const navItemClass = ({ isActive }: { isActive: boolean }) =>
+  'rounded-md px-3 py-1.5 transition ' +
+  (isActive ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900');
 
 export default function App() {
   return (
@@ -8,10 +12,13 @@ export default function App() {
           <Link to="/items" className="text-lg font-semibold tracking-tight">
             Warehouse <span className="text-slate-500">Dashboard</span>
           </Link>
-          <nav className="text-sm">
-            <Link to="/items" className="text-slate-600 hover:text-slate-900">
+          <nav className="flex items-center gap-1 text-sm">
+            <NavLink to="/items" className={navItemClass}>
               Items
-            </Link>
+            </NavLink>
+            <NavLink to="/locations" className={navItemClass}>
+              Locations
+            </NavLink>
           </nav>
         </div>
       </header>

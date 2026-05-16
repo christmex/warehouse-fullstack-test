@@ -3,6 +3,8 @@ import type {
   Item,
   ItemInput,
   ListItemsParams,
+  Location,
+  ReceiveInput,
   StockEntry,
 } from '@/types/api';
 
@@ -60,10 +62,13 @@ export const api = {
   getStock(itemId: string) {
     return request<StockEntry[]>(`/stock/${itemId}`);
   },
-  receiveStock(input: { item_id: string; location_id: string; qty: number }) {
+  receiveStock(input: ReceiveInput) {
     return request<StockEntry>('/stock/receive', {
       method: 'POST',
       body: JSON.stringify(input),
     });
+  },
+  listLocations() {
+    return request<Location[]>('/locations');
   },
 };

@@ -5,6 +5,8 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import App from './App';
 import ItemListPage from './pages/ItemListPage';
 import ItemFormPage from './pages/ItemFormPage';
+import ItemStockPage from './pages/ItemStockPage';
+import LocationsPage from './pages/LocationsPage';
 import { ToastProvider } from './components/Toast';
 import './index.css';
 
@@ -25,6 +27,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
               <Route path="/items" element={<ItemListPage />} />
               <Route path="/items/new" element={<ItemFormPage />} />
               <Route path="/items/:id/edit" element={<ItemFormPage />} />
+              <Route path="/items/:id/stock" element={<ItemStockPage />} />
+              <Route path="/locations" element={<LocationsPage />} />
               <Route path="*" element={<Navigate to="/items" replace />} />
             </Route>
           </Routes>
