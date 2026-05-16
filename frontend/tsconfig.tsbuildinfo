@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/confirmdialog.tsx","./src/components/pagination.tsx","./src/components/skeleton.tsx","./src/components/toast.tsx","./src/hooks/usedebounce.ts","./src/hooks/useitems.ts","./src/pages/itemformpage.tsx","./src/pages/itemlistpage.tsx","./src/services/api.ts","./src/types/api.ts"],"version":"5.9.3"}

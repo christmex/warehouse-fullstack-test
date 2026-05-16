@@ -1,0 +1,248 @@
+openapi: 3.0.3
+info:
+  title: Warehouse Item Management API
+  version: 1.0.0
+  description: |
+    REST API for warehouse item & stock management.
+    All responses follow a standard envelope:
+    `{ success, message, data, meta?, errors? }`.
+servers:
+  - url: http://localhost:8080
+    description: Local
+
+tags:
+  - name: items
+  - name: stock
+
+paths:
+  /api/v1/items:
+    get:
+      tags: [items]
+      summary: List items
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+          description: Filter by SKU or name (case-insensitive substring).
+        - in: query
+          name: category
+          schema: { type: string }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1, minimum: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10, minimum: 1, maximum: 200 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ItemListEnvelope' }
+    post:
+      tags: [items]
+      summary: Create item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ItemInput' }
+      responses:
+        '201': { $ref: '#/components/responses/ItemEnvelope' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/v1/items/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [items]
+      summary: Get item by id
+      responses:
+        '200': { $ref: '#/components/responses/ItemEnvelope' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [items]
+      summary: Update item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ItemInput' }
+      responses:
+        '200': { $ref: '#/components/responses/ItemEnvelope' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [items]
+      summary: Soft-delete item
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuccessEnvelope' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/stock/receive:
+    post:
+      tags: [stock]
+      summary: Receive stock at a location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReceiveInput' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StockEnvelope' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Unprocessable' }
+
+  /api/v1/stock/{item_id}:
+    parameters:
+      - in: path
+        name: item_id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [stock]
+      summary: Get stock per location for an item
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StockListEnvelope' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  schemas:
+    Item:
+      type: object
+      properties:
+        id:         { type: string, format: uuid }
+        sku:        { type: string }
+        name:       { type: string }
+        category:   { type: string }
+        unit:       { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        deleted_at: { type: string, format: date-time, nullable: true }
+    ItemInput:
+      type: object
+      required: [sku, name, category, unit]
+      properties:
+        sku:      { type: string, example: SKU-001 }
+        name:     { type: string, example: "Widget A" }
+        category: { type: string, example: "electronics" }
+        unit:     { type: string, example: "pcs" }
+    Stock:
+      type: object
+      properties:
+        id:            { type: string, format: uuid }
+        item_id:       { type: string, format: uuid }
+        location_id:   { type: string, format: uuid }
+        qty:           { type: integer }
+        updated_at:    { type: string, format: date-time }
+        location_code: { type: string }
+        location_zone: { type: string }
+    ReceiveInput:
+      type: object
+      required: [item_id, location_id, qty]
+      properties:
+        item_id:     { type: string, format: uuid }
+        location_id: { type: string, format: uuid }
+        qty:         { type: integer, minimum: 1 }
+    Meta:
+      type: object
+      properties:
+        page:  { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+    FieldError:
+      type: object
+      properties:
+        field:  { type: string }
+        reason: { type: string }
+    ErrorEnvelope:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        message: { type: string }
+        errors:
+          type: array
+          items: { $ref: '#/components/schemas/FieldError' }
+    SuccessEnvelope:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+        message: { type: string }
+        data:    { nullable: true }
+    ItemListEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/Item' }
+            meta: { $ref: '#/components/schemas/Meta' }
+    StockListEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items: { $ref: '#/components/schemas/Stock' }
+
+  responses:
+    ItemEnvelope:
+      description: Item envelope
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Item' }
+    StockEnvelope:
+      description: Stock envelope
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Stock' }
+    ValidationError:
+      description: Validation error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    Conflict:
+      description: Conflict
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    Unprocessable:
+      description: Unprocessable
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
